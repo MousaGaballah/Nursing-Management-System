@@ -42,13 +42,6 @@ function initLoginScreen() {
     toast(`${t("loginSuccess")}, ${res.user.name}`, "success");
     enterApp();
   });
-
-  $$(".demo-chip").forEach(chip => {
-    chip.addEventListener("click", () => {
-      $("#loginUsername").value = chip.dataset.user;
-      $("#loginPassword").value = chip.dataset.pass;
-    });
-  });
 }
 
 function enterApp() {
