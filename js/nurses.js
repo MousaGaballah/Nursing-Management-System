@@ -137,7 +137,7 @@ function renderNursesPage(container) {
                     <div class="table-actions">
                       <button class="btn btn-sm btn-outline" data-view="${n.id}" title="${t("view")}"><i class="fa-solid fa-eye"></i></button>
                       ${canEdit ? `<button class="btn btn-sm btn-outline" data-edit="${n.id}" title="${t("edit")}"><i class="fa-solid fa-pen"></i></button>` : ""}
-                      ${isAdmin ? `<button class="btn btn-sm btn-danger" data-del="${n.id}" title="${t("delete")}"><i class="fa-solid fa-trash"></i></button>` : ""}
+                      ${canEdit ? `<button class="btn btn-sm btn-danger" data-del="${n.id}" title="${t("delete")}"><i class="fa-solid fa-trash"></i></button>` : ""}
                     </div>
                   </td>
                 </tr>
@@ -276,17 +276,27 @@ function openNurseForm(nurseId) {
           departmentId: $("#nfDept").value
         };
 
+        let createdAccount = null;
+
         if (editing) {
           Object.assign(editing, payload);
           audit("Nurse updated", `${name} (${code})`);
-          toast(t("dataSaved"), "success");
         } else {
-          DB.data.nurses.push({ id: uid("nur"), ...payload });
+          const newNurse = { id: uid("nur"), ...payload };
+          DB.data.nurses.push(newNurse);
+          createdAccount = createNurseLoginAccount(newNurse);
           audit("Nurse added", `${name} (${code})`);
-          toast(t("dataSaved"), "success");
         }
+
         DB.save();
         Modal.close();
+
+        if (createdAccount) {
+          toast(`${t("dataSaved")} | Username: ${createdAccount.username} | Password: 123456`, "success");
+        } else {
+          toast(t("dataSaved"), "success");
+        }
+
         Router.refresh();
       };
     }

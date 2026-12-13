@@ -167,6 +167,46 @@ const DB = {
   }
 };
 
+// Create a login account for a newly added nurse.
+// Existing usernames are never reused, including inactive accounts.
+function createNurseLoginAccount(nurse) {
+  if (!nurse || !nurse.id) throw new Error("A saved nurse is required to create a login account.");
+
+  const linkedUser = DB.data.users.find(user => user.nurseId === nurse.id);
+  if (linkedUser) return linkedUser;
+
+  let highestNumber = 0;
+  DB.data.users.forEach(user => {
+    const match = /^nurse(\d+)$/i.exec(String(user.username || "").trim());
+    if (match) {
+      const number = Number(match[1]);
+      if (Number.isSafeInteger(number)) highestNumber = Math.max(highestNumber, number);
+    }
+  });
+
+  let username;
+  do {
+    highestNumber += 1;
+    username = `nurse${highestNumber}`;
+  } while (DB.data.users.some(user =>
+    String(user.username || "").trim().toLowerCase() === username.toLowerCase()
+  ));
+
+  const user = {
+    id: uid("u"),
+    username,
+    password: "123456",
+    name: nurse.name,
+    role: "nurse",
+    nurseId: nurse.id,
+    active: true,
+    email: String(nurse.email || "").trim() || `${username}@hospital.demo`
+  };
+
+  DB.data.users.push(user);
+  return user;
+}
+
 const Session = {
   key: "smartNursingSession_v5",
   get() { try { return JSON.parse(sessionStorage.getItem(this.key)); } catch { return null; } },
